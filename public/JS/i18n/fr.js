@@ -1,4 +1,6 @@
 export default {
+  'country.BD': 'Bangladesh',
+  'country.PK': 'Pakistan',
   'actor.multipleFull': 'Auteurs multiples ou non établis',
   'country.ZA': 'Afrique du Sud',
   'country.ES': 'Espagne',

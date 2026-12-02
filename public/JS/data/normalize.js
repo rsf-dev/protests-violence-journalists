@@ -139,10 +139,6 @@ export function normalizeEvents(rows, countries, schema, { size = 100 } = {}) {
     typical: buildTypical(records, authorCatalog, typeCatalog, size),
     audit: {
       identicalRows: [...duplicates.values()].filter((group) => group.length > 1),
-      anonymousCases: rows.filter(
-        (row) => !row.journaliste || canonical(row.journaliste) === 'inconnu',
-      ).length,
-      missingSources: rows.filter((row) => !row.URL).length,
     },
   };
 }

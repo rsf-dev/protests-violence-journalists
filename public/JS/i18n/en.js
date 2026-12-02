@@ -1,4 +1,6 @@
 export default {
+  'country.BD': 'Bangladesh',
+  'country.PK': 'Pakistan',
   'actor.multipleFull': 'Multiple or unidentified perpetrators',
   'country.ZA': 'South Africa',
   'country.ES': 'Spain',
