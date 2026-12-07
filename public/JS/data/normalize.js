@@ -1,3 +1,5 @@
+import { countryKey } from '../i18n/countries.js';
+
 export const canonical = (value) =>
   String(value ?? '')
     .normalize('NFD')
@@ -55,29 +57,71 @@ export function buildTypical(records, authors, types, size = 100) {
   }
   return typical;
 }
-export function normalizeEvents(rows, countries, schema, { size = 100 } = {}) {
+export function normalizeEvents(
+  rows,
+  countries,
+  schema,
+  { size = 100, year: configuredYear } = {},
+) {
   assertPlainData(rows);
   if (!Array.isArray(rows) || !rows.length)
     throw new Error('Le fichier doit contenir une liste de cas.');
   if (rows.length > DATA_LIMITS.records) throw new Error('Le fichier dépasse la limite de cas.');
+  const sourceYears = [
+    ...new Set(
+      rows.flatMap((row) => {
+        const match = String(row.date).match(/\b20\d{2}\b/);
+        return match ? [Number(match[0])] : [];
+      }),
+    ),
+  ];
+  const fallbackYear =
+    sourceYears.length === 1 ? sourceYears[0] : sourceYears.length ? undefined : configuredYear;
+  const undatedRows = [];
   const authors = new Map(schema.authors.map((item) => [canonical(item.sourceLabel), item]));
   const types = new Map(schema.violenceTypes.map((item) => [canonical(item.sourceLabel), item]));
   const countryIndex = new Map(
-    Object.entries(countries).map(([name, value]) => [canonical(name), { ...value, name }]),
+    Object.entries(countries).map(([name, value]) => [
+      countryKey(name),
+      { ...value, name: value.name || name },
+    ]),
   );
   const duplicates = new Map();
   const records = rows
     .map((row, index) => {
       const line = index + 1,
-        country = countryIndex.get(canonical(row.pays)),
+        country = countryIndex.get(countryKey(row.pays)),
         author = authors.get(canonical(row.auteur)),
         type = types.get(canonical(row.categorie));
-      if (!country) throw new Error('Ligne ' + line + ' : pays inconnu — ' + row.pays);
+      if (!country)
+        throw new Error(
+          'Ligne ' +
+            line +
+            ' : pays non reconnu — ' +
+            row.pays +
+            '. Utilisez son nom français, anglais ou son code ISO à deux lettres.',
+        );
       if (!author) throw new Error('Ligne ' + line + ' : auteur inconnu — ' + row.auteur);
       if (!type) throw new Error('Ligne ' + line + ' : catégorie inconnue — ' + row.categorie);
-      const year = Number(String(row.date).match(/\b20\d{2}\b/)?.[0]);
-      if (!year || year < 1900 || year > 2100)
+      const date = canonical(row.date);
+      const unspecified = [
+        '',
+        'non precise',
+        'non precisee',
+        'non renseigne',
+        'non renseignee',
+        'inconnu',
+        'inconnue',
+        'unknown',
+        'unspecified',
+        'n/a',
+      ].includes(date);
+      const year =
+        Number(String(row.date).match(/\b20\d{2}\b/)?.[0]) ||
+        (unspecified ? fallbackYear : undefined);
+      if (!Number.isInteger(year) || year < 1900 || year > 2100)
         throw new Error('Ligne ' + line + ' : année absente ou invalide de la date.');
+      if (unspecified) undatedRows.push(line);
       const key = JSON.stringify(row),
         group = duplicates.get(key) || [];
       group.push(line);
@@ -139,6 +183,8 @@ export function normalizeEvents(rows, countries, schema, { size = 100 } = {}) {
     typical: buildTypical(records, authorCatalog, typeCatalog, size),
     audit: {
       identicalRows: [...duplicates.values()].filter((group) => group.length > 1),
+      undatedRows,
+      ...(undatedRows.length ? { undatedYear: fallbackYear } : {}),
     },
   };
 }

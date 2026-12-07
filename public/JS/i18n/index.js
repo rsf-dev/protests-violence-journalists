@@ -1,6 +1,7 @@
 import fr from './fr.js';
 import en from './en.js';
 import { REGLAGES } from '../reglages.js';
+import { countryLabel } from './countries.js';
 
 export const dictionaries = { fr, en };
 export function createI18n(language = REGLAGES.defaultLanguage) {
@@ -45,7 +46,8 @@ export function createI18n(language = REGLAGES.defaultLanguage) {
           ),
         );
   }
-  const countryName = (id, fallback = id) => messages['country.' + id] || fallback;
+  const countryName = (id, fallback = id) =>
+    messages['country.' + id] || countryLabel(id, lang, fallback);
   const cityName = (city) => messages['city.' + city] || city;
   const dateLabel = (value) =>
     !value
