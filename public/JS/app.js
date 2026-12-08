@@ -328,6 +328,11 @@ function wireEvents() {
       'wheel',
       (event) => {
         if (page !== 'scrolly' || event.ctrlKey || !event.cancelable || !event.deltaY) return;
+        const maximum = scrollViewport.scrollHeight - scrollViewport.clientHeight;
+        const atStart = event.deltaY < 0 && scrollViewport.scrollTop <= 1;
+        const atEnd = event.deltaY > 0 && scrollViewport.scrollTop >= maximum - 1;
+        // Aux limites, laisser le geste natif continuer sur la page parente.
+        if (atStart || atEnd) return;
         event.preventDefault();
         const unit =
           event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scrollViewport.clientHeight : 1;
