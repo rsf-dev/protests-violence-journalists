@@ -72,8 +72,7 @@ export default {
   'type.physicalShort': 'Violence physique',
   'type.verbalShort': 'Menace ou intimidation',
   'type.arrestShort': 'Arrestation / détention',
-  'footer.credits':
-    'Illustrations RSF · données issues du monitoring de Reporters sans frontières · {year}',
+  'footer.credits': 'Données RSF - entre le 1er janvier et le 1er décembre {year}',
   'scene.initial': 'Plan animé de News City et parcours de manifestation',
   'scene.intro': 'Vue d’ensemble de News City, ville imaginaire où se déroule une manifestation.',
   'scene.city': '{country} : {count} cas sur le parcours.',

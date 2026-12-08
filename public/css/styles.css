@@ -1,6 +1,6 @@
 @font-face {
   font-family: Electrolize;
-  src: url('../assets/fonts/Electrolize-Regular.ttf?v=9ebdd6c851ac6b5a') format('truetype');
+  src: url('../assets/fonts/Electrolize-Regular.ttf?v=83641e4a8f51a3fc') format('truetype');
   font-display: swap;
   font-weight: 400;
 }
@@ -22,8 +22,14 @@
 * {
   box-sizing: border-box;
 }
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
 body {
   margin: 0;
+  overscroll-behavior: contain;
 }
 button,
 a {
@@ -139,13 +145,23 @@ body.is-exploring .scene-wash {
 .has-page-title .footer-brand {
   display: none;
 }
+/* Tous les éléments partagent ce scroll, y compris les commandes fixes. */
+.infographic-viewport {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 main {
   position: relative;
-  pointer-events: none;
 }
-body[data-page='comparison'],
-body[data-page='country'] {
+body[data-page='comparison'] .infographic-viewport,
+body[data-page='country'] .infographic-viewport {
   overflow: hidden;
+}
+body[data-page='comparison'] main,
+body[data-page='country'] main {
+  pointer-events: none;
 }
 
 /* Récit au défilement. */

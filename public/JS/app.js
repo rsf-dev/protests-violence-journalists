@@ -22,6 +22,7 @@ const { i18n } = CONFIG,
 const $ = (selector) => document.querySelector(selector);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const stepElements = [...document.querySelectorAll('.story-step')];
+const scrollViewport = $('#infographic-viewport');
 let page = route.page;
 document.documentElement.lang = route.language;
 document.body.dataset.page = page;
@@ -72,6 +73,15 @@ async function finishLoading() {
   if (!reducedMotion.matches) await delay(400);
   $('#loading').hidden = true;
 }
+function scrollToStep(index) {
+  const element = stepElements[index];
+  // scrollIntoView remonte aussi les iframes et peut déplacer la page hôte.
+  // Déplacer uniquement notre zone de défilement garde le zoom et le récit locaux.
+  scrollViewport.scrollTo({
+    top: scrollViewport.scrollTop + element.getBoundingClientRect().top,
+    behavior: 'instant',
+  });
+}
 function setPage(view, { lastSlide = false } = {}) {
   const sameAddress = view === 'comparison' && page === 'scrolly';
   page = view;
@@ -87,9 +97,9 @@ function setPage(view, { lastSlide = false } = {}) {
   }
   setExplorerOpen(view === 'comparison');
   if (view === 'scrolly') {
-    stepElements[lastSlide ? stepElements.length - 1 : 0].scrollIntoView({ behavior: 'auto' });
+    scrollToStep(lastSlide ? stepElements.length - 1 : 0);
   } else {
-    window.scrollTo(0, 0);
+    scrollViewport.scrollTo(0, 0);
     $('#explorer-close').focus({ preventScroll: true });
   }
 }
@@ -101,7 +111,7 @@ function openCountry(id) {
   history.pushState({ newsCity: { view: page } }, '', pageHref(page, CONFIG.language, id));
   controller.selectCountry(id);
   setExplorerOpen(true);
-  window.scrollTo(0, 0);
+  scrollViewport.scrollTo(0, 0);
   $('#explorer-title').focus({ preventScroll: true });
 }
 function closeExplorer() {
@@ -292,7 +302,7 @@ function updateScroll() {
   if (page !== 'scrolly') return;
   let index = 0;
   for (const [i, element] of stepElements.entries())
-    if (element.getBoundingClientRect().top <= window.innerHeight * 0.48) index = i;
+    if (element.getBoundingClientRect().top <= scrollViewport.clientHeight * 0.48) index = i;
   controller.setSlide(index);
 }
 function queueScroll() {
@@ -310,7 +320,21 @@ function wireEvents() {
       setPage('scrolly');
     });
   window.addEventListener('popstate', () => window.location.reload());
-  window.addEventListener('scroll', queueScroll, { passive: true });
+  scrollViewport.addEventListener('scroll', queueScroll, { passive: true });
+  // Les éléments fixes n’appartiennent pas à la chaîne de scroll native du récit.
+  // Relayer leur molette évite une zone morte après le clic sur un point.
+  for (const element of [$('.site-header'), $('.page-footer')])
+    element.addEventListener(
+      'wheel',
+      (event) => {
+        if (page !== 'scrolly' || event.ctrlKey || !event.cancelable || !event.deltaY) return;
+        event.preventDefault();
+        const unit =
+          event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scrollViewport.clientHeight : 1;
+        scrollViewport.scrollBy({ top: event.deltaY * unit, behavior: 'instant' });
+      },
+      { passive: false },
+    );
   window.addEventListener('resize', () => {
     resizeScene();
     queueScroll();
@@ -425,7 +449,7 @@ async function init() {
       button.title = slide.title;
       button.addEventListener('click', () => {
         controller.setSlide(index);
-        stepElements[index].scrollIntoView({ block: 'start', behavior: 'auto' });
+        scrollToStep(index);
       });
       $('#story-progress').append(button);
     });
@@ -433,8 +457,7 @@ async function init() {
     wireEvents();
     updateUI(controller.getState());
     renderer.renderFrame(performance.now());
-    if (page === 'scrolly' && initialSlide >= 0)
-      stepElements[initialSlide].scrollIntoView({ block: 'start', behavior: 'auto' });
+    if (page === 'scrolly' && initialSlide >= 0) scrollToStep(initialSlide);
     updateScroll();
     setLoadingProgress(95, 'loading.preparing');
     document.fonts?.ready?.then(() => {

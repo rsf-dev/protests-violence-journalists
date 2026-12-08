@@ -71,8 +71,7 @@ export default {
   'type.physicalShort': 'Physical violence',
   'type.verbalShort': 'Threat or intimidation',
   'type.arrestShort': 'Arrest / detention',
-  'footer.credits':
-    'Illustrations by RSF · data from Reporters Without Borders monitoring · {year}',
+  'footer.credits': 'RSF data - from 1 January to 1 December {year}',
   'scene.initial': 'Animated map of News City and protest route',
   'scene.intro': 'Overview of News City, an imaginary city where a protest is taking place.',
   'scene.city': '{country}: {count} cases along the route.',
