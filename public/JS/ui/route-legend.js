@@ -31,7 +31,8 @@ export function createRouteLegend({ controller, renderer, data, config }) {
       marker.style.backgroundColor = group.color;
       marker.setAttribute('aria-hidden', 'true');
       const content = interactive ? make('button', 'category-highlight') : row;
-      content.append(marker, make('strong', '', group.count), make('span', '', group.label));
+      const label = config.violenceTypes.find((type) => type.id === group.id)?.short || group.label;
+      content.append(marker, make('strong', '', group.count), make('span', '', label));
       if (interactive) {
         content.type = 'button';
         content.dataset.type = group.id;
@@ -117,7 +118,14 @@ export function createRouteLegend({ controller, renderer, data, config }) {
         line.append(
           dot,
           make('strong', '', scene.summary.authors[author.id]),
-          make('span', '', ' · ' + author.label),
+          make(
+            'span',
+            '',
+            ' · ' +
+              (['police', 'other'].includes(author.id)
+                ? config.i18n.t('story.legend.' + author.id)
+                : author.label),
+          ),
         );
         key.append(line);
       }

@@ -42,6 +42,8 @@ export default {
   'story.policeTypes.actor': 'forces de l’ordre et autorités',
   'story.otherTypes.title': 'Pour les cas attribués aux {otherAuthor},',
   'story.otherTypes.actor': 'manifestants ou à des tiers inconnus',
+  'story.legend.police': 'Forces de l’ordre et autorités',
+  'story.legend.other': 'Manifestants ou tiers inconnus',
   'story.types.description': 'les violences se répartissent ainsi :',
   'story.overview.title': 'Aller plus loin',
   'story.overview.description':
